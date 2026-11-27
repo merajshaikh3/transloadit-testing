@@ -77,13 +77,21 @@ async function transferDriveFileToS3(driveShareUrl, s3Folder) {
   };
 }
 
-const driveShareUrls = [
-  'https://drive.google.com/file/d/1Q8gnUGp9UYBeEPb99OWOIF4BL3XtuoSc/view?usp=sharing',
-  'https://drive.google.com/file/d/14VRT-CtnY9pmflEwNIvSALp5IuUoJ9AS/view?usp=sharing',
-  'https://drive.google.com/file/d/1iCTsnMrxl9mKnVKN0Umw-W2uSYFlonku/view?usp=sharing',
-  'https://drive.google.com/file/d/16DtH7IsPl_8P4TFTUHbhofQwgXNe7EH0/view?usp=sharing',
-  'https://drive.google.com/file/d/12hV10cgqsa3vmtUbNvHPryOchHvUPhfN/view?usp=sharing',
-];
+function driveShareUrlsFromEnv() {
+  const raw = process.env.GOOGLE_DRIVE_SHARE_URLS;
+  if (!raw?.trim()) {
+    throw new Error(
+      'Missing GOOGLE_DRIVE_SHARE_URLS. Add the Google Drive share links to .env, then run npm start.'
+    );
+  }
+
+  return raw
+    .split(/[\s,]+/)
+    .map((url) => url.trim())
+    .filter(Boolean);
+}
+
+const driveShareUrls = driveShareUrlsFromEnv();
 
 async function uploadDriveFiles(urls, s3Folder) {
   const startedAt = performance.now();
